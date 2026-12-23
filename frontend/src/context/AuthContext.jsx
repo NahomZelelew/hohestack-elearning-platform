@@ -33,7 +33,7 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(async (payload) => {
     const { data } = await api.post('/auth/register', payload);
-    return startSession(data);
+    return data.accessToken ? startSession(data) : data;
   }, [startSession]);
 
   const logout = useCallback(async () => {
