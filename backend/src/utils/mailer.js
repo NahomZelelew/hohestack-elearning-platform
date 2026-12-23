@@ -4,11 +4,12 @@ export async function sendEmail({ to, subject, html, text }) {
   if (!env.RESEND_API_KEY) {
     if (isProd) {
       console.error(`❌ RESEND_API_KEY is missing. Could not send "${subject}" to ${to}`);
+      throw new Error('Email service is not configured on the server.');
     }
     return false;
   }
 
-  const res = await fetch('https://resend.com', {
+  const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${env.RESEND_API_KEY}`,
