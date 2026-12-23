@@ -27,7 +27,9 @@ export async function sendEmail({ to, subject, html, text }) {
   if (!res.ok) {
     const errText = await res.text();
     console.error(`❌ Resend email failed (${res.status}):`, errText);
-    throw new Error('Failed to send email. Please try again later.');
+    const err = new Error(`Resend (${res.status}): ${errText}`);
+    err.status = 400;
+    throw err;
   }
 
   return true;
