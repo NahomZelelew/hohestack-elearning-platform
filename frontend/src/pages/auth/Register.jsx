@@ -9,6 +9,7 @@ import { roleHome } from '../../lib/roles';
 const ROLE_OPTIONS = [
   { value: 'student', label: 'Student', hint: 'Learn and earn certificates' },
   { value: 'instructor', label: 'Instructor', hint: 'Create and teach courses' },
+  { value: 'admin', label: 'Admin', hint: 'Manage platform & users' },
 ];
 
 export default function Register() {
@@ -33,6 +34,10 @@ export default function Register() {
     setSubmitting(true);
     try {
       const { data } = await api.post('/auth/register', form);
+      if (data.requiresVerification === false) {
+        navigate('/login', { replace: true });
+        return;
+      }
       const devNote = data.devCode ? ` (Dev code: ${data.devCode})` : '';
       setInfoMsg(`${data.message}${devNote}`);
       setStep('verify');
@@ -145,7 +150,7 @@ export default function Register() {
 
         <fieldset>
           <legend className="mb-1.5 text-sm font-medium text-white/80">I want to join as</legend>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {ROLE_OPTIONS.map((opt) => {
               const selected = form.role === opt.value;
               return (

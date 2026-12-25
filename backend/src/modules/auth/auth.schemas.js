@@ -15,8 +15,7 @@ export const registerSchema = z.object({
   fullName: z.string().trim().min(2, 'Name is too short').max(120),
   email: emailSchema,
   password: passwordSchema,
-  // Admin accounts can never be created through public registration.
-  role: z.enum(['student', 'instructor']).default('student'),
+  role: z.enum(['student', 'instructor', 'admin']).default('student'),
 });
 
 export const loginSchema = z.object({

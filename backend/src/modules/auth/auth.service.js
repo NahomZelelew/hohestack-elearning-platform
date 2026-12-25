@@ -10,7 +10,7 @@ import { serializeUser, USER_SELECT } from '../../utils/serializeUser.js';
 // Compared against when the email is unknown, so response time doesn't reveal which emails exist.
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', env.BCRYPT_ROUNDS);
 
-const ROLE_NAMES = { student: 'Student', instructor: 'Instructor' };
+const ROLE_NAMES = { student: 'Student', instructor: 'Instructor', admin: 'Admin' };
 
 export async function findUserByEmail(email) {
   const [rows] = await pool.execute(`${USER_SELECT} WHERE u.email = ?`, [email]);
@@ -75,7 +75,7 @@ export async function register({ fullName, email, password, role }) {
   let insertId;
   try {
     const [result] = await pool.execute(
-      'INSERT INTO users (role_id, full_name, email, password_hash) VALUES (?, ?, ?, ?)',
+      'INSERT INTO users (role_id, full_name, email, password_hash, email_verified_at) VALUES (?, ?, ?, ?, NOW())',
       [roleRows[0].id, fullName, email, passwordHash],
     );
     insertId = result.insertId;
@@ -84,12 +84,12 @@ export async function register({ fullName, email, password, role }) {
     throw err;
   }
 
-  const devCode = await issueEmailVerificationCode(insertId, email);
+  const fullUser = await findUserById(insertId);
   return {
-    requiresVerification: true,
+    requiresVerification: false,
     email,
-    message: 'Verification code sent to your email address.',
-    ...(devCode ? { devCode } : {}),
+    message: 'Account created! You can log in now.',
+    user: serializeUser(fullUser),
   };
 }
 
